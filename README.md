@@ -1,0 +1,46 @@
+# dsh-review-lenses
+
+Two review lenses for the DeepSeek Harness **Session review view**:
+
+| Lens | Keeps | Why |
+|---|---|---|
+| `sql-migration` | files and lines with destructive DDL, `TRUNCATE`, `DELETE` without `WHERE`, non-concurrent index builds | the diff that can lose data or lock a table |
+| `secret-leak` | added lines that look like AWS/GitHub/OpenAI/Slack tokens or `api_key = "..."` | catch a credential before it lands |
+
+A lens **filters files and points at lines**. It does not edit, comment, call a
+model, or replace a review page. That is the contract of
+`ctx.forgePanel.registerLens()`.
+
+## Why not the Code Review page?
+
+DSH 0.2.3's standalone Code Review page does **not** render third-party lenses,
+annotations, toolbar entries or comment actions. The supported surface is the
+Session-bound review view. If you need the standalone page, that is a DSH
+change, not a plugin.
+
+## Install
+
+```sh
+dsh plugin --profile web add dsh-review-lenses
+```
+
+The forge bundle must be enabled (`@deepseek-ai/dsh-experimental-forge-bundle`);
+otherwise the plugin logs that `ctx.forgePanel` is absent and stays inactive.
+
+## Design
+
+- Host-only, no client code, no network.
+- `classify` reads only the new side of each changed file.
+- Ranges are 1-based and merged, so the view folds unrelated hunks.
+- Regexes are deliberately conservative; a hit means "look at this line".
+
+## Limits
+
+- No `api-breaking` lens yet; OpenAPI/GraphQL diffing needs a spec parser and a
+  second release.
+- SQL parsing is heuristic, not a dialect parser.
+- Secret patterns are a small built-in set, not a full entropy scanner.
+
+## License
+
+MIT
