@@ -2,6 +2,9 @@
 
 [![DSH compatibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PerryLink/dsh-plugin-ci/main/compatibility/badge.json)](https://github.com/PerryLink/dsh-plugin-ci/blob/main/compatibility/README.md)
 
+> **Status:** npm publication is pending. Install from GitHub:
+> `dsh plugin add github:PerryLink/dsh-review-lenses`.
+
 Two review lenses for the DeepSeek Harness **Session review view**:
 
 | Lens | Keeps | Why |
