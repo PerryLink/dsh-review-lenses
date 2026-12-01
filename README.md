@@ -5,6 +5,8 @@
 > **Status:** npm publication is pending. Install from GitHub:
 > `dsh plugin add github:PerryLink/dsh-review-lenses`.
 
+![dsh-review-lenses SQL migration lens preview](docs/preview.svg)
+
 Two review lenses for the DeepSeek Harness **Session review view**:
 
 | Lens | Keeps | Why |
