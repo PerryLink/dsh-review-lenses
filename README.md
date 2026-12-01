@@ -1,5 +1,7 @@
 # dsh-review-lenses
 
+[![DSH compatibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PerryLink/dsh-plugin-ci/main/compatibility/badge.json)](https://github.com/PerryLink/dsh-plugin-ci/blob/main/compatibility/README.md)
+
 Two review lenses for the DeepSeek Harness **Session review view**:
 
 | Lens | Keeps | Why |
