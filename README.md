@@ -13,6 +13,7 @@ Two review lenses for the DeepSeek Harness **Session review view**:
 |---|---|---|
 | `sql-migration` | files and lines with destructive DDL, `TRUNCATE`, `DELETE` without `WHERE`, non-concurrent index builds | the diff that can lose data or lock a table |
 | `secret-leak` | added lines that look like AWS/GitHub/OpenAI/Slack tokens or `api_key = "..."` | catch a credential before it lands |
+| `api-breaking` | a file whose exported name existed on the old side and disappeared on the new side | catch a public API removal before release |
 
 A lens **filters files and points at lines**. It does not edit, comment, call a
 model, or replace a review page. That is the contract of
@@ -43,8 +44,8 @@ otherwise the plugin logs that `ctx.forgePanel` is absent and stays inactive.
 
 ## Limits
 
-- No `api-breaking` lens yet; OpenAPI/GraphQL diffing needs a spec parser and a
-  second release.
+- `api-breaking` is symbol-level, not a type checker: a rename is reported as a
+  removal plus an addition, and it does not detect signature-only changes.
 - SQL parsing is heuristic, not a dialect parser.
 - Secret patterns are a small built-in set, not a full entropy scanner.
 

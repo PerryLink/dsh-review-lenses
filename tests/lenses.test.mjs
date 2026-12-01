@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { apply, classifySecrets, classifySql, makeLenses } from '../index.js'
+import { apply, classifyApiBreaking, classifySecrets, classifySql, exportedNames, makeLenses } from '../index.js'
 
 test('classifySql finds destructive statements and merges lines', () => {
   const text = 'SELECT 1;\nDROP TABLE users;\nALTER TABLE t DROP COLUMN c;\nSELECT 2;\n'
@@ -33,7 +33,7 @@ test('lens filters files and returns new-side ranges', async () => {
   assert.deepEqual(Object.keys(result.files), ['migrations/001.sql'])
 })
 
-test('apply registers both lenses when forgePanel exists', () => {
+test('apply registers all lenses when forgePanel exists', () => {
   const registered = []
   const ctx = {
     get(name) {
@@ -43,10 +43,37 @@ test('apply registers both lenses when forgePanel exists', () => {
     logger() { return { info() {} } },
   }
   apply(ctx)
-  assert.deepEqual(registered.map((lens) => lens.id), ['sql-migration', 'secret-leak'])
+  assert.deepEqual(registered.map((lens) => lens.id), ['sql-migration', 'secret-leak', 'api-breaking'])
 })
 
 test('apply stays inactive without forgePanel', () => {
   const ctx = { get() { return undefined }, effect() { throw new Error('should not run') }, logger() { return { info() {} } } }
   apply(ctx)
+})
+
+test('exportedNames reads declarations and export lists', () => {
+  const names = exportedNames('export function a() {}\nexport const b = 1\nexport { c, d as e }\n')
+  assert.deepEqual([...names.keys()].sort(), ['a', 'b', 'c', 'e'])
+})
+
+test('classifyApiBreaking reports removed exports only', () => {
+  assert.deepEqual(classifyApiBreaking('export function a() {}\nexport const b = 1\n', 'export function a() {}\n'), [
+    { startLine: 2, endLine: 2, reason: 'export removed' },
+  ])
+  assert.deepEqual(classifyApiBreaking('export const a = 1\n', 'export const a = 2\n'), [])
+})
+
+test('api-breaking lens keeps a file whose export disappeared', async () => {
+  const lens = makeLenses().find((item) => item.id === 'api-breaking')
+  const result = await lens.classify(
+    {
+      files: [{ path: 'src/index.ts' }, { path: 'src/stable.ts' }],
+      async text(side, path) {
+        if (path.endsWith('stable.ts')) return 'export const stable = 1\n'
+        return side === 'old' ? 'export function gone() {}\nexport const kept = 1\n' : 'export const kept = 1\n'
+      },
+    },
+    new AbortController().signal,
+  )
+  assert.deepEqual(Object.keys(result.files), ['src/index.ts'])
 })
