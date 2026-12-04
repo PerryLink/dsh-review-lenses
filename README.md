@@ -13,6 +13,7 @@ Two review lenses for the DeepSeek Harness **Session review view**:
 |---|---|---|
 | `sql-migration` | files and lines with destructive DDL, `TRUNCATE`, `DELETE` without `WHERE`, non-concurrent index builds | the diff that can lose data or lock a table |
 | `secret-leak` | added lines that look like AWS/GitHub/OpenAI/Slack tokens or `api_key = "..."` | catch a credential before it lands |
+| `iac-risk` | `privileged`, `hostNetwork`, `hostPath`, `:latest`, `0.0.0.0/0`, public bucket ACLs, `force_destroy` | catch an infrastructure change that opens the door |
 | `api-breaking` | a file whose exported name existed on the old side and disappeared on the new side | catch a public API removal before release |
 
 A lens **filters files and points at lines**. It does not edit, comment, call a

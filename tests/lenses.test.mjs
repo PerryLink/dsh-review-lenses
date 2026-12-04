@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { apply, classifyApiBreaking, classifySecrets, classifySql, exportedNames, makeLenses } from '../index.js'
+import { apply, classifyApiBreaking, classifyIac, classifySecrets, classifySql, exportedNames, makeLenses } from '../index.js'
 
 test('classifySql finds destructive statements and merges lines', () => {
   const text = 'SELECT 1;\nDROP TABLE users;\nALTER TABLE t DROP COLUMN c;\nSELECT 2;\n'
@@ -43,7 +43,7 @@ test('apply registers all lenses when forgePanel exists', () => {
     logger() { return { info() {} } },
   }
   apply(ctx)
-  assert.deepEqual(registered.map((lens) => lens.id), ['sql-migration', 'secret-leak', 'api-breaking'])
+  assert.deepEqual(registered.map((lens) => lens.id), ['sql-migration', 'secret-leak', 'iac-risk', 'api-breaking'])
 })
 
 test('apply stays inactive without forgePanel', () => {
@@ -76,4 +76,19 @@ test('api-breaking lens keeps a file whose export disappeared', async () => {
     new AbortController().signal,
   )
   assert.deepEqual(Object.keys(result.files), ['src/index.ts'])
+})
+
+test('classifyIac finds privileged, latest and world-open declarations', () => {
+  const text = [
+    'securityContext:',
+    '  privileged: true',
+    '',
+    'image: ghcr.io/acme/app:latest',
+    '',
+    'cidr_blocks = ["0.0.0.0/0"]',
+    '',
+    'acl = "public-read"',
+  ].join('\n')
+  const reasons = classifyIac(text).map((range) => range.reason)
+  assert.deepEqual(reasons, ['privileged container', 'mutable latest tag', 'world-open CIDR', 'public bucket ACL'])
 })

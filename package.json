@@ -1,6 +1,6 @@
 {
   "name": "dsh-review-lenses",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Review lenses for DeepSeek Harness: SQL migration hazards and leaked secrets, as Host-side ForgeLens filters.",
   "type": "module",
   "main": "./index.js",

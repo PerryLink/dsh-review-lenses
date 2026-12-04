@@ -5,7 +5,7 @@
  * call a model. The Session review view is the supported surface. The standalone
  * Code Review page does not render third-party lenses (see DSH forge docs).
  */
-import { classifyApiBreaking, classifySecrets, classifySql, exportedNames, makeLenses } from './lib/lenses.mjs'
+import { classifyApiBreaking, classifyIac, classifySecrets, classifySql, exportedNames, makeLenses } from './lib/lenses.mjs'
 
 export const name = 'dsh-review-lenses'
 
@@ -20,4 +20,4 @@ export function apply(ctx) {
   }
 }
 
-export { classifyApiBreaking, classifySecrets, classifySql, exportedNames, makeLenses }
+export { classifyApiBreaking, classifyIac, classifySecrets, classifySql, exportedNames, makeLenses }
