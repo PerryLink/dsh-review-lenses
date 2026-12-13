@@ -4,8 +4,8 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
 
 [![DSH compatibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PerryLink/dsh-plugin-ci/main/compatibility/badge.json)](https://github.com/PerryLink/dsh-plugin-ci/blob/main/compatibility/README.md)
 
-> **Status:** npm publication is pending. Install from GitHub:
-> `dsh plugin add github:PerryLink/dsh-review-lenses`.
+> **Status:** npm publication is pending — the `dsh-review-lenses` package is not on the npm registry yet. Install from GitHub:
+> `dsh plugin --profile web add github:PerryLink/dsh-review-lenses`.
 
 ![dsh-review-lenses SQL migration lens preview](https://raw.githubusercontent.com/PerryLink/dsh-review-lenses/main/docs/preview.svg)
 
@@ -39,9 +39,17 @@ change, not a plugin.
 
 ## Install
 
+npm publication is still pending, so the npm specifier `dsh-review-lenses` does not resolve yet. Install from GitHub (or from a local checkout):
+
 ```sh
-dsh plugin --profile web add dsh-review-lenses
+# GitHub channel
+dsh plugin --profile web add github:PerryLink/dsh-review-lenses
+
+# or from a local checkout
+dsh plugin --profile web add /path/to/dsh-review-lenses
 ```
+
+Once the package is published, `dsh plugin --profile web add dsh-review-lenses` will work as well.
 
 The forge bundle must be enabled (`@deepseek-ai/dsh-experimental-forge-bundle`);
 otherwise the plugin logs that `ctx.forgePanel` is absent and stays inactive.

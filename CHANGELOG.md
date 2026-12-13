@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Docs: make the install instructions executable — both the status note and the Install section now pass `--profile` and use the GitHub/local-path channel because the npm package is not published. No code/API change.
+
 ## [0.1.6] - 2026-12-13
 
 ### Changed
