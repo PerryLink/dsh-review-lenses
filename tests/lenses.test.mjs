@@ -56,6 +56,34 @@ test('exportedNames reads declarations and export lists', () => {
   assert.deepEqual([...names.keys()].sort(), ['a', 'b', 'c', 'e'])
 })
 
+test('exportedNames handles single-entry export lists and aliases', () => {
+  const names = exportedNames('export { only }\nexport { default as renamed }\n')
+  assert.deepEqual([...names.keys()].sort(), ['only', 'renamed'])
+  assert.deepEqual(classifyApiBreaking('export { only }\n', ''), [{ startLine: 1, endLine: 1, reason: 'export removed' }])
+})
+
+test('apply registers lenses when forgePanel arrives after apply', () => {
+  const registered = []
+  let lateCallback
+  const ctx = {
+    get() { return undefined },
+    inject(deps, callback) {
+      assert.deepEqual(deps, ['forgePanel'])
+      lateCallback = callback
+    },
+    effect(fn) { fn() },
+    logger() { return { info() {} } },
+  }
+  apply(ctx)
+  assert.equal(typeof lateCallback, 'function')
+  const panel = { registerLens(lens) { registered.push(lens); return () => {} } }
+  lateCallback({
+    get(name) { return name === 'forgePanel' ? panel : undefined },
+    effect(fn) { fn() },
+  })
+  assert.deepEqual(registered.map((lens) => lens.id), ['sql-migration', 'secret-leak', 'iac-risk', 'api-breaking'])
+})
+
 test('classifyApiBreaking reports removed exports only', () => {
   assert.deepEqual(classifyApiBreaking('export function a() {}\nexport const b = 1\n', 'export function a() {}\n'), [
     { startLine: 2, endLine: 2, reason: 'export removed' },
