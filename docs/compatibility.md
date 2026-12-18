@@ -21,13 +21,19 @@ This file keeps no separate version matrix of its own.
 
 ## Verification
 
+- 2026-12-18: ForgeLens contract reviewed against the DeepSeek Harness
+  `0.3.0-rc.3` source checkout and the published `0.3.0-rc.4` package types;
+  unit tests pass. The host lens contract uses `ForgeLineRange` objects with
+  `{ start, end }`, which the lens results now emit.
+- The declared `engines.dsh` range admits `0.3.0-rc.3` and `0.3.0-rc.4` under
+  DSH's prerelease-aware matching (`includePrerelease: true`).
 - `pnpm install`
 - `pnpm run check` — aggregate gate, declared in `package.json`.
 - `pnpm test` — `node --test tests/*.test.mjs`
 
 ## Known limitations
 
-- Manifest declarations only: no DSH release was installed, upgraded or downgraded
-  and run against this plugin in this pass.
+- No DSH release was installed, upgraded or downgraded and run end-to-end against
+  this plugin in this pass; the host contract check is source-level only.
 - No CI matrix tests every release admitted by the declared ranges.
 - No `peerDependencies` are declared; host API requirements are not expressed.

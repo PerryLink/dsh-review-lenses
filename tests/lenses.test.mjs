@@ -31,6 +31,25 @@ test('lens filters files and returns new-side ranges', async () => {
     new AbortController().signal,
   )
   assert.deepEqual(Object.keys(result.files), ['migrations/001.sql'])
+  assert.deepEqual(result.files, {
+    'migrations/001.sql': { ranges: { old: [], new: [{ start: 1, end: 1 }] } },
+  })
+})
+
+test('lens results use the DSH ForgeLineRange start/end fields', async () => {
+  const lens = makeLenses()[0]
+  const result = await lens.classify(
+    {
+      files: [{ path: 'migrations/002.sql' }],
+      async text() {
+        return 'SELECT 1;\nDROP TABLE a;\nALTER TABLE b DROP COLUMN c;\n'
+      },
+    },
+    new AbortController().signal,
+  )
+  assert.deepEqual(result.files, {
+    'migrations/002.sql': { ranges: { old: [], new: [{ start: 2, end: 3 }] } },
+  })
 })
 
 test('apply registers all lenses when forgePanel exists', () => {
@@ -104,6 +123,9 @@ test('api-breaking lens keeps a file whose export disappeared', async () => {
     new AbortController().signal,
   )
   assert.deepEqual(Object.keys(result.files), ['src/index.ts'])
+  assert.deepEqual(result.files, {
+    'src/index.ts': { ranges: { old: [{ start: 1, end: 1 }], new: [{ start: 1, end: 1 }] } },
+  })
 })
 
 test('classifyIac finds privileged, latest and world-open declarations', () => {

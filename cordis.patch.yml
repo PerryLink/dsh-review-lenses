@@ -1,4 +1,4 @@
-# dsh-review-lenses bundle layer: register two Host-side ForgeLens filters.
+# dsh-review-lenses bundle layer: register Host-side ForgeLens filters.
 - insert:
     - id: dsh-review-lenses
       name: dsh-review-lenses

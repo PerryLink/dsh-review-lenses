@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   publish:
-    if: vars.NPM_PUBLISH_ENABLED == 'true' && contains(github.ref_name, '.')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,30 +20,69 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Upgrade npm for trusted publishing
-        run: npm install -g npm@^11.5.1
       - name: Test
         run: npm test
+      - name: Check tag matches package version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+      - name: Upgrade npm for trusted publishing
+        if: startsWith(github.ref, 'refs/tags/')
+        run: npm install -g npm@^11.5.1
+      # npm trusted publishing (OIDC) requires the package to exist on npm and
+      # this repository/workflow to be configured as its trusted publisher. A
+      # first publish must be bootstrapped by a maintainer; until then, warn and
+      # skip so the GitHub Release below is still created. No npm token is used.
       - name: Publish with OIDC provenance
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           NPM_CONFIG_LOGLEVEL: verbose
         run: |
+          set -euo pipefail
           name="$(node -p "require('./package.json').name")"
           version="$(node -p "require('./package.json').version")"
-          if npm view "${name}@${version}" version >/dev/null 2>&1; then
+
+          set +e
+          existing="$(npm view "${name}" version 2>&1)"
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            if printf '%s' "$existing" | grep -qE 'E404|404 Not Found'; then
+              echo "::warning::${name} is not on the npm registry yet; skipping the OIDC publish for ${name}@${version}. A maintainer must bootstrap the first publish and configure trusted publishing; GitHub Release creation continues."
+              exit 0
+            fi
+            printf '%s\n' "$existing"
+            exit "$status"
+          fi
+
+          set +e
+          published="$(npm view "${name}@${version}" version 2>&1)"
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
             echo "${name}@${version} is already published; skipping"
-          else
-            set +e
-            out="$(npm publish --provenance --access public 2>&1)"
-            status=$?
-            set -e
-            printf '%s\n' "$out"
-            if [ "$status" -ne 0 ]; then
-              if printf '%s' "$out" | grep -q 'E409'; then
-                echo "already on the registry (E409); treating the publish as done"
-              else
-                exit "$status"
-              fi
+            exit 0
+          fi
+          if ! printf '%s' "$published" | grep -qE 'E404|404 Not Found'; then
+            printf '%s\n' "$published"
+            exit "$status"
+          fi
+
+          set +e
+          out="$(npm publish --provenance --access public 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$out"
+          if [ "$status" -ne 0 ]; then
+            if printf '%s' "$out" | grep -q 'E409'; then
+              echo "already on the registry (E409); treating the publish as done"
+            else
+              exit "$status"
             fi
           fi
       - name: Create GitHub release

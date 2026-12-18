@@ -2,8 +2,27 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Fixed
 
+- ForgeLens line ranges: lens results now use the host contract's `{ start, end }`
+  `ForgeLineRange` fields (1-based, inclusive). The previous `{ startLine, endLine }`
+  fields were ignored by DSH, so every hunk of a kept file was folded instead of
+  only the hunks the lens was not about. Lens versions are bumped to `2` so cached
+  results with the old shape are dropped.
+
+### Changed
+
+- Compatibility: reviewed the ForgeLens host contract against the local DeepSeek
+  Harness `0.3.0-rc.3` source checkout and the published `0.3.0-rc.4` package;
+  the declared `engines.dsh` range remains `>=0.2.3-0 <0.4.0-0`. Verification is
+  source-level plus unit tests, with no installed-host end-to-end run.
+- Release workflow: tag pushes now always run the tests and create a GitHub
+  Release. npm publishing stays OIDC-based and runs only when the package already
+  exists on npm; otherwise it emits a warning and skips, because the package is
+  still unpublished (404) and its first publish must be bootstrapped. The
+  `workflow_dispatch` trigger remains available.
 - Docs: make the install instructions executable — both the status note and the Install section now pass `--profile` and use the GitHub/local-path channel because the npm package is not published. No code/API change.
 
 ## [0.1.6] - 2026-12-13

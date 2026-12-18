@@ -1,10 +1,12 @@
 # dsh-review-lenses
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.3` (local source checkout) and
+`dsh-v0.3.0-rc.4` (published package) on 2026-12-18: ForgeLens contract review
+plus the unit tests, not an end-to-end run inside an installed DSH host.
 
 [![DSH compatibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PerryLink/dsh-plugin-ci/main/compatibility/badge.json)](https://github.com/PerryLink/dsh-plugin-ci/blob/main/compatibility/README.md)
 
-> **Status:** npm publication is pending — the `dsh-review-lenses` package is not on the npm registry yet. Install from GitHub:
+> **Status:** npm publication is pending — as of 2026-12-18 the `dsh-review-lenses` package is not on the npm registry (404). Install from GitHub:
 > `dsh plugin --profile web add github:PerryLink/dsh-review-lenses`.
 
 ![dsh-review-lenses SQL migration lens preview](https://raw.githubusercontent.com/PerryLink/dsh-review-lenses/main/docs/preview.svg)
@@ -17,7 +19,7 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
 
 *This image is a real DSH Web UI screenshot, not a render; the generated `docs/preview.svg` above is a schematic preview.*
 
-Two review lenses for the DeepSeek Harness **Session review view**:
+Four review lenses for the DeepSeek Harness **Session review view**:
 
 | Lens | Keeps | Why |
 |---|---|---|
@@ -32,14 +34,14 @@ model, or replace a review page. That is the contract of
 
 ## Why not the Code Review page?
 
-DSH 0.2.3's standalone Code Review page does **not** render third-party lenses,
+The standalone Code Review page in DSH 0.3.0 does **not** render third-party lenses,
 annotations, toolbar entries or comment actions. The supported surface is the
 Session-bound review view. If you need the standalone page, that is a DSH
 change, not a plugin.
 
 ## Install
 
-npm publication is still pending, so the npm specifier `dsh-review-lenses` does not resolve yet. Install from GitHub (or from a local checkout):
+npm publication is still pending (the package is not on the npm registry as of 2026-12-18), so the npm specifier `dsh-review-lenses` does not resolve yet. Install from GitHub (or from a local checkout):
 
 ```sh
 # GitHub channel
@@ -52,13 +54,16 @@ dsh plugin --profile web add /path/to/dsh-review-lenses
 Once the package is published, `dsh plugin --profile web add dsh-review-lenses` will work as well.
 
 The forge bundle must be enabled (`@deepseek-ai/dsh-experimental-forge-bundle`);
-otherwise the plugin logs that `ctx.forgePanel` is absent and stays inactive.
+without it the `forgePanel` service is absent and the plugin stays inactive
+until that service appears.
 
 ## Design
 
 - Host-only, no client code, no network.
-- `classify` reads only the new side of each changed file.
-- Ranges are 1-based and merged, so the view folds unrelated hunks.
+- The line-pattern lenses read only the new side of each changed file;
+  `api-breaking` reads both sides to compare exported names.
+- Ranges use the host `ForgeLineRange` shape (`{ start, end }`, 1-based,
+  inclusive) and are merged, so the view folds unrelated hunks.
 - Regexes are deliberately conservative; a hit means "look at this line".
 
 ## Limits
@@ -74,7 +79,9 @@ MIT
 
 ## Compatibility
 
-- DeepSeek Harness: `dsh-v0.3.0-rc.1` (verified 2026-12-13)
+- DeepSeek Harness: `dsh-v0.3.0-rc.3` (source checkout) and `dsh-v0.3.0-rc.4`
+  (published package), contract-verified 2026-12-18; unit tests pass, no
+  end-to-end run inside an installed DSH host
 - Node and runtime requirements: see `package.json#engines`; host contract in `docs/compatibility.md`
 
 
