@@ -10,5 +10,5 @@ demonstrate. We aim to acknowledge reports within 7 days.
 
 ## Supported versions
 
-The latest 0.1.x release receives security fixes. Pre-1.0 releases may contain
+The latest 0.2.x release receives security fixes. Pre-1.0 releases may contain
 breaking changes; see CHANGELOG.md.

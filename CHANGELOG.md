@@ -14,6 +14,13 @@
 
 ### Changed
 
+- Release (2026-12-19): first npm publication of `dsh-review-lenses@0.2.0`
+  (manual maintainer npm token; no npm provenance). npm is now the primary
+  documented install channel.
+- Docs (2026-12-19): add security / permissions / telemetry notes, the Trust
+  Suite cross-links, and the non-affiliation disclaimer; update the npm status,
+  compatibility evidence and supported-version note in `SECURITY.md`. No code/API
+  change.
 - Compatibility: reviewed the ForgeLens host contract against the local DeepSeek
   Harness `0.3.0-rc.3` source checkout and the published `0.3.0-rc.4` package;
   the declared `engines.dsh` range remains `>=0.2.3-0 <0.4.0-0`. Verification is

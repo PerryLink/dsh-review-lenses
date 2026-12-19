@@ -1,13 +1,19 @@
 # dsh-review-lenses
 
+**Not affiliated with DeepSeek.** DeepSeek Harness, DeepSeek, and their marks
+belong to their respective owners; this is an independent community plugin.
+
 Last verified on DeepSeek Harness `dsh-v0.3.0-rc.3` (local source checkout) and
 `dsh-v0.3.0-rc.4` (published package) on 2026-12-18: ForgeLens contract review
 plus the unit tests, not an end-to-end run inside an installed DSH host.
+Re-checked on 2026-12-19 (unit tests, npm pack, temporary-profile install
+smoke; see [Compatibility](#compatibility)).
 
 [![DSH compatibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PerryLink/dsh-plugin-ci/main/compatibility/badge.json)](https://github.com/PerryLink/dsh-plugin-ci/blob/main/compatibility/README.md)
 
-> **Status:** npm publication is pending — as of 2026-12-18 the `dsh-review-lenses` package is not on the npm registry (404). Install from GitHub:
-> `dsh plugin --profile web add github:PerryLink/dsh-review-lenses`.
+> **Status:** published on npm as `dsh-review-lenses@0.2.0` on 2026-12-19
+> (first release, manual maintainer npm token, no npm provenance). Install:
+> `dsh plugin --profile web add dsh-review-lenses`.
 
 ![dsh-review-lenses SQL migration lens preview](https://raw.githubusercontent.com/PerryLink/dsh-review-lenses/main/docs/preview.svg)
 
@@ -41,21 +47,48 @@ change, not a plugin.
 
 ## Install
 
-npm publication is still pending (the package is not on the npm registry as of 2026-12-18), so the npm specifier `dsh-review-lenses` does not resolve yet. Install from GitHub (or from a local checkout):
+The package is published on npm (`dsh-review-lenses@0.2.0`, first published
+2026-12-19). You can install it from npm, GitHub, or a local checkout:
 
 ```sh
+# npm channel
+dsh plugin --profile web add dsh-review-lenses
+
 # GitHub channel
 dsh plugin --profile web add github:PerryLink/dsh-review-lenses
 
-# or from a local checkout
+# or from a local checkout / packed tarball
 dsh plugin --profile web add /path/to/dsh-review-lenses
 ```
 
-Once the package is published, `dsh plugin --profile web add dsh-review-lenses` will work as well.
+`web` is only an example profile name; pass the profile you actually use.
 
 The forge bundle must be enabled (`@deepseek-ai/dsh-experimental-forge-bundle`);
 without it the `forgePanel` service is absent and the plugin stays inactive
 until that service appears.
+
+## Trust Suite
+
+`dsh-review-lenses` is part of the PerryLink **Trust Suite**, a set of
+independent, non-official plugins:
+
+- [dsh-permission-rules](https://github.com/PerryLink/dsh-permission-rules) —
+  rule-based allow / deny / ask decisions and network policy.
+- [dsh-auto-review](https://github.com/PerryLink/dsh-auto-review) — second-model
+  review before risky tool calls.
+- [dsh-review-inbox](https://github.com/PerryLink/dsh-review-inbox) — the local
+  human-exception queue.
+- [dsh-audit-log](https://github.com/PerryLink/dsh-audit-log) — the hash-chained
+  audit authority, retention and SIEM export.
+- **dsh-review-lenses** (this package) — review lenses for the Session review
+  view.
+
+Unlike the other members, review-lenses is **not part of the event/audit
+loop**: it does not listen to session events, does not write an audit trail, and
+does not share storage with them. It consumes the diff that the host passes to
+its ForgeLens filters and only returns file/line ranges. The shared event
+contract and Trust Suite boundaries are documented in the audit-log repository:
+[docs/TRUST-SUITE.md](https://github.com/PerryLink/dsh-audit-log/blob/main/docs/TRUST-SUITE.md).
 
 ## Design
 
@@ -73,6 +106,23 @@ until that service appears.
 - SQL parsing is heuristic, not a dialect parser.
 - Secret patterns are a small built-in set, not a full entropy scanner.
 
+## Security, permissions and telemetry
+
+- **Permissions:** host-only Cordis plugin. It injects the `forgePanel` service
+  (or waits for it to appear) and registers four lenses. It does not register
+  tools, client/UI code, or network handlers.
+- **Data access:** lenses receive the changed-file content supplied by the
+  host's review surface and inspect it in memory. The plugin does not read
+  files from disk or execute code; it returns ranges only.
+- **Network and telemetry:** no network access, no outbound telemetry, no
+  analytics, no remote calls, and no model calls.
+- **Security boundary:** a lens hit means "look at this line"; it is not a
+  policy gate, does not block a commit or tool call, and can miss unsafe changes
+  (including secrets in unknown formats). Do not treat it as a certified
+  scanner.
+- **Non-official:** an independent community plugin, not affiliated with,
+  audited by, or endorsed by DeepSeek. It is not a certified security product.
+
 ## License
 
 MIT
@@ -82,6 +132,9 @@ MIT
 - DeepSeek Harness: `dsh-v0.3.0-rc.3` (source checkout) and `dsh-v0.3.0-rc.4`
   (published package), contract-verified 2026-12-18; unit tests pass, no
   end-to-end run inside an installed DSH host
+- 2026-12-19: unit tests 13/13 pass on Node `v24.22.3`; `npm pack` checked;
+  temporary-profile install smoke performed with the packed tarball; first npm
+  publication (`0.2.0`) used a maintainer token and has no npm provenance.
 - Node and runtime requirements: see `package.json#engines`; host contract in `docs/compatibility.md`
 
 
