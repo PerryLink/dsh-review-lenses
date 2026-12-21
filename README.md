@@ -67,6 +67,15 @@ The forge bundle must be enabled (`@deepseek-ai/dsh-experimental-forge-bundle`);
 without it the `forgePanel` service is absent and the plugin stays inactive
 until that service appears.
 
+### Runtime Cost & Permissions at a Glance
+
+| Dimension | Declaration & Boundary |
+|---|---|
+| **Mounted Surface** | 4 Host-side `ForgeLens` filters (`sql-migration`, `secret-leak`, `iac-risk`, `api-breaking`) via `ctx.forgePanel.registerLens()`; registers 0 tools and 0 client/UI code |
+| **Permissions & Isolation** | Pure in-memory diff inspection of host-supplied changed files; does not read disk, modify files, or execute code |
+| **Network & Egress** | Zero network calls, zero outbound telemetry, zero remote dependencies |
+| **Model & Context Cost** | 0 model calls and 0 prompt-context overhead; conservative regex/symbol heuristics returning line ranges only |
+
 ## Trust Suite
 
 `dsh-review-lenses` is part of the PerryLink **Trust Suite**, a set of

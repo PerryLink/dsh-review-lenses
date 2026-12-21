@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Review Lenses",
+    "description": "Host-side ForgeLens filters for DeepSeek Harness Session review view: flags destructive SQL migrations, leaked secrets, IaC risks, and breaking public API removals."
+  }
+}

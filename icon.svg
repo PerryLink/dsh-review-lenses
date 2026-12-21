@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Review lenses">
+  <circle cx="16" cy="16" r="8.5" fill="#EAF0FB" stroke="#3F5FA8" stroke-width="1.8"/>
+  <path d="M12.5 16h7M16 12.5v7" fill="none" stroke="#2F3B52" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M22.2 22.2L29 29" fill="none" stroke="#3F5FA8" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

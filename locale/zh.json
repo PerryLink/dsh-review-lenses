@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "代码审查透镜",
+    "description": "面向 DeepSeek Harness 会话审查视图的 Host 端 ForgeLens 过滤器：高亮高危 SQL 迁移、疑似泄露密钥、基础设施风险与破坏性 API 删除；纯内存零外联。"
+  }
+}
