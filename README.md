@@ -11,7 +11,7 @@ smoke; see [Compatibility](#compatibility)).
 
 [![DSH compatibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PerryLink/dsh-plugin-ci/main/compatibility/badge.json)](https://github.com/PerryLink/dsh-plugin-ci/blob/main/compatibility/README.md)
 
-> **Status:** published on npm as `dsh-review-lenses@0.2.0` on 2026-12-19
+> **Status:** published on npm as `dsh-review-lenses@0.2.1` on 2026-12-19
 > (first release, manual maintainer npm token, no npm provenance). Install:
 > `dsh plugin --profile web add dsh-review-lenses`.
 
@@ -47,7 +47,7 @@ change, not a plugin.
 
 ## Install
 
-The package is published on npm (`dsh-review-lenses@0.2.0`, first published
+The package is published on npm (`dsh-review-lenses@0.2.1`, first published
 2026-12-19). You can install it from npm, GitHub, or a local checkout:
 
 ```sh
@@ -143,7 +143,7 @@ MIT
   end-to-end run inside an installed DSH host
 - 2026-12-19: unit tests 13/13 pass on Node `v24.22.3`; `npm pack` checked;
   temporary-profile install smoke performed with the packed tarball; first npm
-  publication (`0.2.0`) used a maintainer token and has no npm provenance.
+  publication (`0.2.1`) used a maintainer token and has no npm provenance.
 - Node and runtime requirements: see `package.json#engines`; host contract in `docs/compatibility.md`
 
 
