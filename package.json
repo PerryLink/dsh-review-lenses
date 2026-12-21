@@ -46,5 +46,9 @@
   "author": {
     "name": "PerryLink",
     "url": "https://github.com/PerryLink"
+  },
+  "homepage": "https://github.com/PerryLink/dsh-review-lenses#readme",
+  "bugs": {
+    "url": "https://github.com/PerryLink/dsh-review-lenses/issues"
   }
 }
