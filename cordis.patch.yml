@@ -1,5 +1,5 @@
 # dsh-review-lenses bundle layer: register Host-side ForgeLens filters.
 - insert:
-    - id: dsh-review-lenses
+    - id: perrylink-review-lenses
       name: dsh-review-lenses
       config: {}
