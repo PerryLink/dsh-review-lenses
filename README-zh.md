@@ -9,7 +9,7 @@
 ![dsh-review-lenses 在 DeepSeek Harness 插件界面中的注册卡片](docs/assets/dsh-review-lenses-plugins-card-2026-12-13.png)
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · MIT · 零运行时依赖 · 纯宿主侧
+DSH `>=0.3.0-rc.4 <0.5.0-0` · Node `>=24.9.0 <25` · MIT · 零运行时依赖 · 纯宿主侧
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -72,7 +72,7 @@ dsh plugin --profile web add dsh-review-lenses
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.4.0-0`（需启用 `@deepseek-ai/dsh-experimental-forge-bundle`）
+- **DeepSeek Harness**：`>=0.3.0-rc.4 <0.5.0-0`（需启用 `@deepseek-ai/dsh-experimental-forge-bundle`）
 - **Node.js**：`>=24.9.0 <25`
 - **运行时依赖**：零依赖
 
