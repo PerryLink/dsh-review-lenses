@@ -9,7 +9,7 @@ English | [简体中文](README-zh.md)
 ![dsh-review-lenses registered in the DeepSeek Harness Web UI](docs/assets/dsh-review-lenses-plugins-card-2026-12-13.png)
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · MIT · Zero runtime dependencies · Host-only
+DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero runtime dependencies · Host-only
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -101,6 +101,6 @@ No. All four lenses run locally in memory with zero network and zero model calls
 pnpm test
 ```
 
-Licensed under the [MIT](LICENSE) License.
+Licensed under the [Apache-2.0](LICENSE) License.
 
 <!-- automd:footer -->

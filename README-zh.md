@@ -9,7 +9,7 @@
 ![dsh-review-lenses 在 DeepSeek Harness 插件界面中的注册卡片](docs/assets/dsh-review-lenses-plugins-card-2026-12-13.png)
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · MIT · 零运行时依赖 · 纯宿主侧
+DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · 零运行时依赖 · 纯宿主侧
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -101,6 +101,6 @@ DSH 0.3.0 的独立 Code Review 页面不支持渲染第三方 `ForgeLens`，请
 pnpm test
 ```
 
-本项目基于 [MIT](LICENSE) 许可证开源。
+本项目基于 [Apache-2.0](LICENSE) 许可证开源。
 
 <!-- automd:footer -->
