@@ -20,13 +20,17 @@
     "README.md",
     "README-zh.md",
     "docs/*.md",
-    "LICENSE"
+    "LICENSE",
+    "README-en.md"
   ],
   "dsh": {
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
-    }
+    },
+    "capabilities": [
+      "tools:register"
+    ]
   },
   "engines": {
     "node": ">=24.9.0 <25",
@@ -43,7 +47,8 @@
     "code-review",
     "lens",
     "sql",
-    "secrets"
+    "secrets",
+    "perrylink"
   ],
   "license": "Apache-2.0",
   "repository": {

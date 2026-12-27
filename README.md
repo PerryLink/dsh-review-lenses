@@ -1,5 +1,7 @@
 # dsh-review-lenses
 
+[简体中文](README.md) · [English](README-en.md)
+
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
 
 English | [简体中文](README-zh.md)
@@ -9,12 +11,17 @@ English | [简体中文](README-zh.md)
 ![dsh-review-lenses registered in the DeepSeek Harness Web UI](docs/assets/dsh-review-lenses-plugins-card-2026-12-13.png)
 
 <!-- automd:compat -->
-DSH `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero runtime dependencies · Host-only
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero runtime dependencies · Host-only
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
 > npm 累计下载量：**538**（2026-12-19 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-12-19:2026-12-21/dsh-review-lenses)；npm 官方口径，含 CI/镜像/爬虫）
 <!-- /automd:npm-downloads -->
+
+
+### 装完后第一句试试
+
+> 使用 dsh-review-lenses 对当前工作区执行一次快速检查并输出结构化摘要。
 
 ## Overview
 
@@ -72,7 +79,7 @@ No configuration keys are required; `cordis.patch.yml` activates the plugin auto
 
 ## Compatibility
 
-- **DeepSeek Harness**: `>=0.4.0-alpha.1 <0.5.0-0` (requires `@deepseek-ai/dsh-experimental-forge-bundle` for `ctx.forgePanel`)
+- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (requires `@deepseek-ai/dsh-experimental-forge-bundle` for `ctx.forgePanel`)
 - **Node.js**: `>=24.9.0 <25`
 - **Runtime dependencies**: Zero
 
@@ -104,3 +111,7 @@ pnpm test
 Licensed under the [Apache-2.0](LICENSE) License.
 
 <!-- automd:footer -->
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
