@@ -2,14 +2,14 @@
 
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
 
-[English](README.md) | 简体中文
+[English](README-en.md) | 简体中文
 
 **面向 DeepSeek Harness 会话评审视图的四个宿主侧 `ForgeLens` 过滤器——高亮 SQL 迁移风险、密钥泄露、IaC 危险配置与公共导出 API 移除。**
 
 ![dsh-review-lenses 在 DeepSeek Harness 插件界面中的注册卡片](docs/assets/dsh-review-lenses-plugins-card-2026-12-13.png)
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · 零运行时依赖 · 纯宿主侧
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · 零运行时依赖 · 纯宿主侧
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -73,7 +73,7 @@ dsh plugin --profile web add dsh-review-lenses
 ## 兼容性
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`（需启用 `@deepseek-ai/dsh-experimental-forge-bundle`）
-- **Node.js**：`>=24.9.0 <25`
+- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
 - **运行时依赖**：零依赖
 
 ## 扩展与进阶
