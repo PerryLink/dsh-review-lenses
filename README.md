@@ -4,14 +4,12 @@
 
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
 
-English | [简体中文](README-zh.md)
-
 **Four host-side `ForgeLens` code-review filters for DeepSeek Harness — highlights SQL migration hazards, leaked secrets, IaC risks, and removed exported APIs in the Session review view.**
 
 ![dsh-review-lenses registered in the DeepSeek Harness Web UI](docs/assets/dsh-review-lenses-plugins-card-2026-12-13.png)
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies · Host-only
+DSH `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` PTC default mode) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies · Host-only
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -19,9 +17,9 @@ DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 ·
 <!-- /automd:npm-downloads -->
 
 
-### 装完后第一句试试
+### Try This First
 
-> 使用 dsh-review-lenses 对当前工作区执行一次快速检查并输出结构化摘要。
+> Open the Session review view in DeepSeek Harness and select any of the four lenses (`sql-migration`, `secret-leak`, `iac-risk`, `api-breaking`) to filter changed files and line ranges.
 
 ## Overview
 
@@ -79,8 +77,8 @@ No configuration keys are required; `cordis.patch.yml` activates the plugin auto
 
 ## Compatibility
 
-- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (requires `@deepseek-ai/dsh-experimental-forge-bundle` for `ctx.forgePanel`)
-- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
+- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` PTC default mode; requires `@deepseek-ai/dsh-experimental-forge-bundle` for `ctx.forgePanel`)
+- **Node.js**: `^24.22.3 || >=26.13.1`
 - **Runtime dependencies**: Zero
 
 ## Extensions & Advanced Usage
@@ -111,6 +109,7 @@ pnpm test
 Licensed under the [Apache-2.0](LICENSE) License.
 
 <!-- automd:footer -->
+<!-- /automd:footer -->
 
 ### 从 DSH Desktop 市场安装
 

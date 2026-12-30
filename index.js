@@ -21,7 +21,7 @@ function registerLenses(scope, panel) {
 }
 
 export function apply(ctx) {
-  if (ctx?.fiber?.signal?.aborted) return
+  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
   const panel = ctx.get?.('forgePanel')
   if (panel !== undefined) {
     registerLenses(ctx, panel)
@@ -31,7 +31,7 @@ export function apply(ctx) {
   // manifest). Wait for the service instead of giving up at apply time.
   if (typeof ctx.inject === 'function') {
     ctx.inject(['forgePanel'], (scope) => {
-      if (scope?.fiber?.signal?.aborted) return
+      if (scope?.fiber?.isDisposed || scope?.fiber?.signal?.aborted) return
       const late = scope.get?.('forgePanel') ?? scope.forgePanel
       if (late !== undefined) registerLenses(scope, late)
     })
