@@ -62,5 +62,8 @@
   "homepage": "https://github.com/PerryLink/dsh-review-lenses#readme",
   "bugs": {
     "url": "https://github.com/PerryLink/dsh-review-lenses/issues"
+  },
+  "peerDependencies": {
+    "@perrylink/dsh-core": "^0.1.0"
   }
 }

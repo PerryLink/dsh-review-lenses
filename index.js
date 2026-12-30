@@ -6,6 +6,7 @@
  * Code Review page does not render third-party lenses (see DSH forge docs).
  */
 import { classifyApiBreaking, classifyIac, classifySecrets, classifySql, exportedNames, makeLenses } from './lib/lenses.mjs'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = 'dsh-review-lenses'
 
@@ -21,7 +22,7 @@ function registerLenses(scope, panel) {
 }
 
 export function apply(ctx) {
-  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   const panel = ctx.get?.('forgePanel')
   if (panel !== undefined) {
     registerLenses(ctx, panel)
@@ -31,7 +32,7 @@ export function apply(ctx) {
   // manifest). Wait for the service instead of giving up at apply time.
   if (typeof ctx.inject === 'function') {
     ctx.inject(['forgePanel'], (scope) => {
-      if (scope?.fiber?.isDisposed || scope?.fiber?.signal?.aborted) return
+      if (!isFiberLive(scope)) return
       const late = scope.get?.('forgePanel') ?? scope.forgePanel
       if (late !== undefined) registerLenses(scope, late)
     })
