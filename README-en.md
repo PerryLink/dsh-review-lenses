@@ -1,74 +1,57 @@
 # dsh-review-lenses
 
-[![npm version](https://img.shields.io/npm/v/dsh-review-lenses?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-review-lenses)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-review-lenses?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-review-lenses?ref=badge)
+[简体中文](README.md) | **English** | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-[简体中文](README.md) · [English](README-en.md)
+**Four pure in-memory host-side `ForgeLens` code-review filters for the DeepSeek Harness Session review view — highlighting SQL migration hazards, leaked secrets, IaC risks, and removed exported APIs.**
 
-**Review lenses for DeepSeek Harness: SQL migration hazards and leaked secrets, as Host-side ForgeLens filters.**
-
-<!-- automd:compat -->
-> Compatibility: DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · License `Apache-2.0`
-<!-- /automd:compat -->
-
-> Community plugin maintained by PerryLink (not affiliated with DeepSeek).
+> Compatibility: DSH `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` PTC default mode; requires `@deepseek-ai/dsh-experimental-forge-bundle`) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies · See [Market Detail (EN)](docs/MARKET-en.md) / [市场详情（中文）](docs/MARKET-zh.md)
 
 ## Quick Start
 
-1. Install in your DSH profile:
+Ensure `@deepseek-ai/dsh-experimental-forge-bundle` is enabled in your profile (so `ctx.forgePanel` is available), then install `dsh-review-lenses`:
 
 ```bash
-dsh plugin --profile <name> add dsh-review-lenses
+dsh plugin --profile web add dsh-review-lenses
 ```
 
-2. Verify the plugin is mounted:
+Open the Session review view in DeepSeek Harness and select `sql-migration`, `secret-leak`, `iac-risk`, or `api-breaking` to focus on high-risk hunks while folding unrelated code.
 
-```bash
-# macOS / Linux
-dsh --profile <name> --dump-config | grep -A4 'perrylink-review-lenses'
-# Windows PowerShell
-dsh --profile <name> --dump-config | Select-String 'perrylink-review-lenses' -Context 0,4
-```
+## Core Capabilities
 
-3. Uninstall anytime:
+- **`sql-migration` lens**: Highlights destructive DDL, `TRUNCATE`, unfiltered `DELETE`, and non-concurrent index builds on the new side of changed files.
+- **`secret-leak` lens**: Flags added lines matching AWS, GitHub, OpenAI, or Slack token patterns as well as `api_key = "..."` literals.
+- **`iac-risk` lens**: Surfaces `privileged`, `hostNetwork`, `hostPath`, `:latest`, `0.0.0.0/0`, public bucket ACLs, and `force_destroy`.
+- **`api-breaking` lens**: Compares old and new sides of changed files to highlight files where previously exported symbol names were removed.
+- **Zero-cost in-memory filtering**: Returns merged 1-based inclusive `ForgeLineRange` ranges (`{ start, end }`) with zero disk I/O, zero network calls, and zero LLM tokens.
 
-```bash
-dsh plugin --profile <name> remove dsh-review-lenses
-```
+## Commands & Tools
 
-### Try this first after install
+Registers zero agent tools, zero slash commands, and zero custom UI panels; all four lenses appear directly inside DSH's native Session review view:
 
-> Use dsh-review-lenses to run a quick dry-run check on my current workspace and summarize the results.
-
-### Install from DSH Desktop Marketplace
-
-Browse all PerryLink plugins inside DSH Desktop: **Marketplace -> Sources -> Add Source -> paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **-> Select**. Installation still goes through npm identity verification and your confirmation.
-
-## Tools & Capabilities
-
-| Tool | Permission / Risk | Purpose |
+| Lens ID | Scope | Target Risk |
 | --- | --- | --- |
 | `sql-migration` | New side | Destructive DDL, `TRUNCATE`, unfiltered `DELETE`, non-concurrent indexes |
 | `secret-leak` | Added lines | AWS/GitHub/OpenAI/Slack tokens and `api_key` literals |
 | `iac-risk` | New side | Privileged containers, `hostNetwork`/`hostPath`, `:latest`, `0.0.0.0/0`, public ACLs, `force_destroy` |
 | `api-breaking` | Old vs. new | Exported symbol names removed from the new side |
 
-## Permissions & Security Boundary
+See [docs/configuration.md](docs/configuration.md) and [docs/compatibility.md](docs/compatibility.md) for prerequisite and contract details.
 
-- **Declared Capabilities**: `tools:register`
-- **Local-First Execution**: Runs inside your local DeepSeek Harness runtime with zero telemetry sent to PerryLink.
-- **Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`, Node.js `>=24.9.0 <25 || >=26.13.1`.
+## Configuration
+
+No configuration keys are required; `cordis.patch.yml` (Cordis ID: `perrylink-review-lenses`) waits for `ctx.forgePanel` and registers all four lenses automatically. See [docs/configuration.md](docs/configuration.md).
+
+## Security Boundaries & Limitations
+
+- **Advisory filter, not a policy gate**: Conservative regex and symbol heuristics highlight lines to inspect without blocking commits, editing files, or replacing dedicated scanners.
+- **Session review view only**: The standalone Code Review page does not render third-party lenses; use the Session-bound review view.
+- **Heuristic limits**: `api-breaking` tracks exported symbol names (renames look like removal + addition; signature-only changes are not detected); SQL and secret checks use a lightweight built-in pattern set.
+- **Zero side effects**: Does not read disk, modify files, listen to session events, write audit logs, or make network/model calls. See [docs/family.md](docs/family.md).
 
 ## Development & License
 
 ```bash
-pnpm install
-pnpm test
+pnpm run check
 ```
 
-Released under the Apache-2.0 License.
-
-## DSH Compatibility
-
-- Verified compatible with **DeepSeek Harness `0.4.0-rc.1`** (Cordis 4.x lifecycle & plugin contract, `engines.dsh`: `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`).
+Licensed under [Apache-2.0](LICENSE).

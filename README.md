@@ -1,116 +1,57 @@
 # dsh-review-lenses
 
-[简体中文](README.md) · [English](README-en.md)
+**简体中文** | [English](README-en.md) | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-[![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
+**面向 DeepSeek Harness 会话审查视图（Session review view）的 4 个纯内存 Host 端 `ForgeLens` 过滤器：自动高亮高危 SQL 迁移、疑似泄露密钥、基础设施风险与破坏性 API 删除。**
 
-**Four host-side `ForgeLens` code-review filters for DeepSeek Harness — highlights SQL migration hazards, leaked secrets, IaC risks, and removed exported APIs in the Session review view.**
+> 兼容性：DSH `>=0.4.0-rc.1 <0.5.0-0`（已适配 `0.4.1-alpha.1` PTC 默认模式；需启用 `@deepseek-ai/dsh-experimental-forge-bundle`） · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · 零运行时依赖 · 详见 [市场详情（中文）](docs/MARKET-zh.md) / [Market Detail (EN)](docs/MARKET-en.md)
 
-![dsh-review-lenses registered in the DeepSeek Harness Web UI](docs/assets/dsh-review-lenses-plugins-card-2026-12-13.png)
+## 快速上手
 
-<!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` PTC default mode) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies · Host-only
-<!-- /automd:compat -->
-
-<!-- automd:npm-downloads -->
-> npm 累计下载量：**538**（2026-12-19 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-12-19:2026-12-21/dsh-review-lenses)；npm 官方口径，含 CI/镜像/爬虫）
-<!-- /automd:npm-downloads -->
-
-
-### Try This First
-
-> Open the Session review view in DeepSeek Harness and select any of the four lenses (`sql-migration`, `secret-leak`, `iac-risk`, `api-breaking`) to filter changed files and line ranges.
-
-## Overview
-
-`dsh-review-lenses` registers four pure in-memory `ForgeLens` filters into DeepSeek Harness's `ctx.forgePanel` service (`sql-migration`, `secret-leak`, `iac-risk`, and `api-breaking`) for the Session-bound review view. Each lens inspects host-supplied changed files and returns merged 1-based line ranges so reviewers can focus immediately on high-risk hunks while folding unrelated code.
-
-The plugin is strictly host-only with zero runtime dependencies, zero agent tools, zero client UI code, zero network access, and zero model calls.
-
-## Quick Start
-
-Ensure `@deepseek-ai/dsh-experimental-forge-bundle` is enabled in your profile (so `ctx.forgePanel` is available), then install `dsh-review-lenses`:
+先确保当前 profile 已启用 `@deepseek-ai/dsh-experimental-forge-bundle`（以提供 `ctx.forgePanel` 服务），再安装本插件：
 
 ```bash
 dsh plugin --profile web add dsh-review-lenses
 ```
 
-Open the Session review view in DeepSeek Harness and select any of the four lenses (`sql-migration`, `secret-leak`, `iac-risk`, `api-breaking`) to filter changed files and line ranges.
+在 DeepSeek Harness 中打开会话绑定审查视图（Session review view），选择 `sql-migration`、`secret-leak`、`iac-risk` 或 `api-breaking` 任一透镜即可聚焦高危改动并自动折叠无关代码块。
 
-## Core Capabilities
+## 核心能力
 
-- **`sql-migration` lens**: Highlights destructive DDL, `TRUNCATE`, `DELETE` without `WHERE`, and non-concurrent index builds on the new side of changed files.
-- **`secret-leak` lens**: Flags added lines matching AWS, GitHub, OpenAI, or Slack token patterns as well as `api_key = "..."` literals.
-- **`iac-risk` lens**: Surfaces `privileged`, `hostNetwork`, `hostPath`, `:latest`, `0.0.0.0/0`, public bucket ACLs, and `force_destroy` in infrastructure changes.
-- **`api-breaking` lens**: Compares old and new sides of changed files to highlight files where previously exported symbol names were removed.
-- **Zero-cost in-memory filtering**: Returns merged 1-based inclusive `ForgeLineRange` ranges (`{ start, end }`) with zero disk I/O, zero network calls, and zero LLM tokens.
+- **`sql-migration` 透镜**：高亮新侧变更中的破坏性 DDL、`TRUNCATE`、无 `WHERE` 条件的 `DELETE` 及非并发索引构建。
+- **`secret-leak` 透镜**：标记新增行中疑似 AWS、GitHub、OpenAI、Slack 令牌特征及 `api_key = "..."` 字面量。
+- **`iac-risk` 透镜**：定位容器与基础设施配置中的 `privileged`、`hostNetwork`、`hostPath`、`:latest`、`0.0.0.0/0`、公开存储桶 ACL 与 `force_destroy`。
+- **`api-breaking` 透镜**：对比变更前后的导出符号名，高亮公开 API 被移除的文件与位置。
+- **零开销纯内存筛选**：返回合并后的 1-based 闭区间 `ForgeLineRange`（`{ start, end }`），零磁盘 I/O、零网络请求、零 Token 消耗。
 
-## How It Works
+## 命令与工具
 
-1. **Service Injection**: On startup, the Cordis plugin waits for `ctx.forgePanel` (provided by `@deepseek-ai/dsh-experimental-forge-bundle`) and calls `ctx.forgePanel.registerLens()` for all four lenses.
-2. **In-Memory Diff Inspection**: When activated in the Session review view, line-pattern lenses scan the new side of changed files while `api-breaking` compares exported names across both sides.
-3. **Range Merging**: Matched lines are returned as merged 1-based inclusive `ForgeLineRange` objects so DSH folds unrelated hunks automatically.
+本插件不注册 Agent 工具、斜杠命令或独立 Web UI，所有 4 个透镜均直接出现在 DSH 原生会话审查视图中：
 
-## Commands, Tools & UI
-
-`dsh-review-lenses` registers zero agent tools, zero slash commands, and zero custom UI panels; all four lenses appear inside DSH's native Session review view:
-
-| Lens ID | Scope | Target Risk |
+| 透镜 ID | 扫描范围 | 关注风险 |
 | --- | --- | --- |
-| `sql-migration` | New side | Destructive DDL, `TRUNCATE`, unfiltered `DELETE`, non-concurrent indexes |
-| `secret-leak` | Added lines | AWS/GitHub/OpenAI/Slack tokens and `api_key` literals |
-| `iac-risk` | New side | Privileged containers, `hostNetwork`/`hostPath`, `:latest`, `0.0.0.0/0`, public ACLs, `force_destroy` |
-| `api-breaking` | Old vs. new | Exported symbol names removed from the new side |
+| `sql-migration` | 变更后新侧 | 破坏性 DDL、`TRUNCATE`、无过滤 `DELETE`、非并发索引 |
+| `secret-leak` | 新增行 | AWS / GitHub / OpenAI / Slack 令牌与 `api_key` 字面量 |
+| `iac-risk` | 变更后新侧 | 特权容器、`hostNetwork`/`hostPath`、`:latest`、`0.0.0.0/0`、公开 ACL、`force_destroy` |
+| `api-breaking` | 新旧两侧对比 | 新侧中被移除的导出符号名称 |
 
-See [docs/configuration.md](docs/configuration.md) for prerequisite and contract details.
+完整契约与前提说明见 [docs/configuration.md](docs/configuration.md) 与 [docs/compatibility.md](docs/compatibility.md)。
 
-## Configuration
+## 配置
 
-No configuration keys are required; `cordis.patch.yml` activates the plugin automatically once `ctx.forgePanel` is present. See [docs/configuration.md](docs/configuration.md).
+零额外配置键；安装后通过 `cordis.patch.yml`（Cordis ID：`perrylink-review-lenses`）自动等待 `ctx.forgePanel` 就绪并注册全部 4 个透镜。详见 [docs/configuration.md](docs/configuration.md)。
 
-## Security Boundaries, Permissions & Known Limitations
+## 安全边界与已知限制
 
-- **Advisory filter, not a policy gate**: Conservative regex and symbol heuristics mean "look at this line" — they do not block commits, edit files, or replace certified scanners or type checkers.
-- **Session review view only**: DSH 0.3.0's standalone Code Review page does not render third-party lenses; lenses operate only in the Session-bound review view.
-- **Heuristic limits**: `api-breaking` is symbol-level (renames look like removal + addition; signature-only changes are not detected), SQL checks are not a full dialect parser, and secret checks are a small built-in pattern set rather than an entropy scanner.
-- **Zero side effects**: Does not read disk, modify files, listen to session events, write audit logs, or make network/model calls.
+- **建议性过滤器而非阻断门禁**：保守正则与符号启发式仅用于提示“重点查看此行”，不会拦截提交、修改文件，也不能替代专业安全扫描器或类型检查器。
+- **仅限会话审查视图**：独立 Code Review 页面不渲染第三方 `ForgeLens`，需在 Session 绑定审查视图中使用。
+- **启发式边界**：`api-breaking` 按导出符号名比对（重命名会表现为删除 + 新增，不检测仅签名变更）；SQL 与密钥检查基于内置轻量规则集，非全量方言解析器或熵扫描器。
+- **零副作用**：不读写磁盘、不监听会话事件、不写审计日志、不发起网络或模型调用。生态目录见 [docs/family.md](docs/family.md)。
 
-## Compatibility
-
-- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` PTC default mode; requires `@deepseek-ai/dsh-experimental-forge-bundle` for `ctx.forgePanel`)
-- **Node.js**: `^24.22.3 || >=26.13.1`
-- **Runtime dependencies**: Zero
-
-## Extensions & Advanced Usage
-
-- **Trust Suite pairing**: Part of the PerryLink Trust Suite alongside `dsh-permission-rules`, `dsh-auto-review`, `dsh-review-inbox`, and `dsh-audit-log`, while remaining completely outside the runtime event/audit loop.
-
-## FAQ
-
-**Why don't the lenses appear on the standalone Code Review page?**
-DSH 0.3.0's standalone Code Review page does not render third-party `ForgeLens` plugins. Open the Session-bound review view instead.
-
-**Why is the plugin inactive after installation?**
-Confirm `@deepseek-ai/dsh-experimental-forge-bundle` is enabled in your profile; `dsh-review-lenses` waits until `ctx.forgePanel` is available.
-
-**Does `dsh-review-lenses` send my diffs to a model or external server?**
-No. All four lenses run locally in memory with zero network and zero model calls.
-
-## Ecosystem & Interoperability
-
-`dsh-review-lenses` is part of the PerryLink Trust Suite and the PerryLink DeepSeek Harness plugin family. See [docs/family.md](docs/family.md) for the complete PerryLink plugin catalog.
-
-## Development & License
+## 开发与许可证
 
 ```bash
-pnpm test
+pnpm run check
 ```
 
-Licensed under the [Apache-2.0](LICENSE) License.
-
-<!-- automd:footer -->
-<!-- /automd:footer -->
-
-### 从 DSH Desktop 市场安装
-
-所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
+基于 [Apache-2.0](LICENSE) 许可证发布。
